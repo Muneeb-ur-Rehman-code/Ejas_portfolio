@@ -1,6 +1,5 @@
 /* ===================================================================
  * Luther 1.0.0 - Main JS
- *
  * ------------------------------------------------------------------- */
 
 (function (html) {
@@ -8,7 +7,6 @@
     "use strict";
 
     html.className = html.className.replace(/\bno-js\b/g, '') + ' js ';
-
 
 
     /* Animations
@@ -66,7 +64,6 @@
         }, '-=800');
 
 
-
     /* Preloader
      * -------------------------------------------------- */
     const ssPreloader = function () {
@@ -84,11 +81,6 @@
 
             tl.play();
         });
-
-        // force page scroll position to top at page refresh
-        // window.addEventListener('beforeunload' , function () {
-        //     // window.scrollTo(0, 0);
-        // });
 
     }; // end ssPreloader
 
@@ -111,8 +103,6 @@
 
         mainNavWrap.querySelectorAll('.main-nav a').forEach(function (link) {
             link.addEventListener("click", function (event) {
-
-                // at 800px and below
                 if (window.matchMedia('(max-width: 800px)').matches) {
                     toggleButton.classList.toggle('is-clicked');
                     siteBody.classList.toggle('menu-is-open');
@@ -121,8 +111,6 @@
         });
 
         window.addEventListener('resize', function () {
-
-            // above 800px
             if (window.matchMedia('(min-width: 801px)').matches) {
                 if (siteBody.classList.contains('menu-is-open')) siteBody.classList.remove('menu-is-open');
                 if (toggleButton.classList.contains("is-clicked")) toggleButton.classList.remove("is-clicked");
@@ -138,27 +126,17 @@
 
         const sections = document.querySelectorAll(".target-section");
 
-        // Add an event listener listening for scroll
         window.addEventListener("scroll", navHighlight);
 
         function navHighlight() {
 
-            // Get current scroll position
             let scrollY = window.pageYOffset;
 
-            // Loop through sections to get height(including padding and border), 
-            // top and ID values for each
             sections.forEach(function (current) {
                 const sectionHeight = current.offsetHeight;
                 const sectionTop = current.offsetTop - 50;
                 const sectionId = current.getAttribute("id");
 
-                /* If our current scroll position enters the space where current section 
-                 * on screen is, add .current class to parent element(li) of the thecorresponding 
-                 * navigation link, else remove it. To know which link is active, we use 
-                 * sectionId variable we are getting while looping through sections as 
-                 * an selector
-                 */
                 if (scrollY > sectionTop && scrollY <= sectionTop + sectionHeight) {
                     document.querySelector(".main-nav a[href*=" + sectionId + "]").parentNode.classList.add("current");
                 } else {
@@ -195,9 +173,9 @@
                     anime({
                         targets: current.querySelectorAll("[data-animate-el]"),
                         opacity: [0, 1],
-                        translateY: [50, 0],  // Less distance = faster feel
-                        delay: anime.stagger(150, { start: 100 }),  // Faster stagger
-                        duration: 500,  // Faster duration
+                        translateY: [50, 0],
+                        delay: anime.stagger(150, { start: 100 }),
+                        duration: 500,
                         easing: 'easeInOutCubic',
                         begin: function (anim) {
                             current.classList.add("ss-animated");
@@ -212,34 +190,37 @@
 
     /* Swiper
      * ------------------------------------------------------ */
-  const ssSwiper = function() {
-    const mySwiper = new Swiper('.swiper-container', {
-        slidesPerView: 1,
-        loop: true,  // ADD THIS
-        autoplay: {  // ADD THIS
-            delay: 5000,
-            disableOnInteraction: false,
-        },
-        pagination: {
-            el: '.swiper-pagination',
-            clickable: true,
-        },
-        breakpoints: {
-            401: {
-                slidesPerView: 1,
-                spaceBetween: 20
+    const ssSwiper = function () {
+        
+        const mySwiper = new Swiper('.swiper-container', {
+            slidesPerView: 1,
+            loop: true,
+            autoplay: {
+                delay: 5000,
+                disableOnInteraction: false,
             },
-            801: {
-                slidesPerView: 2,
-                spaceBetween: 32
+            pagination: {
+                el: '.swiper-pagination',
+                clickable: true,
             },
-            1201: {
-                slidesPerView: 2,
-                spaceBetween: 80
+            breakpoints: {
+                401: {
+                    slidesPerView: 1,
+                    spaceBetween: 20
+                },
+                801: {
+                    slidesPerView: 2,
+                    spaceBetween: 32
+                },
+                1201: {
+                    slidesPerView: 2,
+                    spaceBetween: 80
+                }
             }
-        }
-    });
-};
+        });
+
+    }; // end ssSwiper
+
 
     /* Lightbox
      * ------------------------------------------------------ */
@@ -254,7 +235,6 @@
                 document.querySelector(modalbox),
                 {
                     onShow: function (instance) {
-                        //detect Escape key press
                         document.addEventListener("keydown", function (event) {
                             event = event || window.event;
                             if (event.keyCode === 27) {
@@ -344,6 +324,48 @@
     }; // end ssMoveTo
 
 
+    /* Counter Animation for Impact Numbers
+     * ------------------------------------------------------ */
+    const ssCounterAnimation = function () {
+        
+        const counters = document.querySelectorAll('.counter');
+        if (counters.length === 0) return;
+
+        const observerOptions = {
+            threshold: 0.3,
+            rootMargin: '0px'
+        };
+
+        const observer = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    const counter = entry.target;
+                    const target = parseInt(counter.getAttribute('data-number'));
+                    const duration = 2000;
+                    const step = target / (duration / 16);
+                    let current = 0;
+
+                    const updateCounter = () => {
+                        current += step;
+                        if (current < target) {
+                            counter.textContent = Math.floor(current).toLocaleString();
+                            requestAnimationFrame(updateCounter);
+                        } else {
+                            counter.textContent = target.toLocaleString();
+                        }
+                    };
+
+                    updateCounter();
+                    observer.unobserve(counter);
+                }
+            });
+        }, observerOptions);
+
+        counters.forEach(counter => observer.observe(counter));
+
+    }; // end ssCounterAnimation
+
+
     /* Initialize
      * ------------------------------------------------------ */
     (function ssInit() {
@@ -356,93 +378,8 @@
         ssLightbox();
         ssAlertBoxes();
         ssMoveTo();
+        ssCounterAnimation();
 
     })();
 
 })(document.documentElement);
-
-/* Counter Animation for Impact Numbers */
-function animateCounter() {
-    const counters = document.querySelectorAll('.impact-stat__number');
-    
-    counters.forEach(counter => {
-        const target = parseInt(counter.getAttribute('data-number'));
-        const duration = 2000;
-        const increment = target / (duration / 16);
-        let current = 0;
-        
-        const updateCounter = () => {
-            current += increment;
-            if (current < target) {
-                counter.textContent = Math.floor(current).toLocaleString();
-                requestAnimationFrame(updateCounter);
-            } else {
-                counter.textContent = target.toLocaleString();
-            }
-        };
-        
-        // Start animation when in viewport
-        const observer = new IntersectionObserver((entries) => {
-            entries.forEach(entry => {
-                if (entry.isIntersecting) {
-                    updateCounter();
-                    observer.unobserve(entry.target);
-                }
-            });
-        });
-        
-        observer.observe(counter);
-    });
-}
-
-/* Custom Testimonial Navigation */
-function initTestimonialNav() {
-    const prevBtn = document.querySelector('.testimonial-nav__prev');
-    const nextBtn = document.querySelector('.testimonial-nav__next');
-    
-    if (prevBtn && nextBtn && window.testimonialSwiper) {
-        prevBtn.addEventListener('click', () => {
-            window.testimonialSwiper.slidePrev();
-        });
-        
-        nextBtn.addEventListener('click', () => {
-            window.testimonialSwiper.slideNext();
-        });
-    }
-}
-
-/* Update Swiper initialization in ssSwiper function */
-const ssSwiper = function() {
-    window.testimonialSwiper = new Swiper('.testimonial-swiper', {
-        slidesPerView: 1,
-        loop: true,
-        autoplay: {
-            delay: 6000,
-            disableOnInteraction: false,
-        },
-        pagination: {
-            el: '.testimonial-pagination',
-            clickable: true,
-        },
-        breakpoints: {
-            401: {
-                slidesPerView: 1,
-                spaceBetween: 20
-            }
-        }
-    });
-};
-
-/* Initialize everything */
-(function ssInit() {
-    ssPreloader();
-    ssMobileMenu();
-    ssScrollSpy();
-    ssViewAnimate();
-    ssSwiper();
-    ssLightbox();
-    ssAlertBoxes();
-    ssMoveTo();
-    animateCounter(); // Add this
-    initTestimonialNav(); // Add this
-})();
